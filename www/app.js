@@ -37,6 +37,18 @@
   const STORAGE_KEY_VOTES = 'date15_voted_ids';
   const STORAGE_KEY_AUTHOR = 'date15_last_author';
 
+  // 投稿ボタンの無効時スタイル（有効時は updateCharGrid で塗り色を変える）
+  const DISABLED_SUBMIT_CLASS = 'w-full py-3 px-4 rounded-lg font-bold text-sm text-[#9C8C80] bg-[#EAE0D6] cursor-not-allowed transition flex items-center justify-center';
+
+  // いいねのハート（絵文字は使わず、細い線のSVGにする。いいね済みは落ち着いた赤の塗り）
+  const HEART_PATH = 'M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21.2l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.8z';
+  function heartIcon(voted) {
+    return `<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"`
+      + ` fill="${voted ? 'currentColor' : 'none'}" stroke="currentColor"`
+      + ` stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"`
+      + ` class="inline-block align-[-2px]"><path d="${HEART_PATH}"/></svg>`;
+  }
+
   // ==========================================
   // 2.5 投稿ガード（NGワード・URL・連投制限・通報）
   // ==========================================
@@ -236,43 +248,43 @@
     }
 
     if (hasWhitespace(text)) {
-      countBadge.className = 'shrink-0 whitespace-nowrap text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-950 text-rose-200 border border-rose-700';
-      msgEl.textContent = '⚠️ 空白（スペース）は使えません';
-      msgEl.className = 'text-[11px] font-bold text-rose-500 whitespace-nowrap transition-all';
+      countBadge.className = 'shrink-0 whitespace-nowrap text-[11px] tabular-nums font-bold text-[#A8402F]';
+      msgEl.textContent = '空白（スペース）は使えません';
+      msgEl.className = 'text-[11px] text-[#A8402F] whitespace-nowrap transition-all';
       submitBtn.disabled = true;
-      submitBtn.className = 'w-full py-2.5 px-4 rounded-xl font-bold text-sm text-white bg-[#B8A499] cursor-not-allowed transition flex items-center justify-center space-x-1.5 shadow-xs';
+      submitBtn.className = DISABLED_SUBMIT_CLASS;
       return;
     }
 
     if (checkSensitiveWord(text)) {
-      countBadge.className = 'shrink-0 whitespace-nowrap text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-950 text-rose-200 border border-rose-700';
-      msgEl.textContent = `⚠️ ${ngReasonLabel(text)}`;
-      msgEl.className = 'text-[11px] font-bold text-rose-500 whitespace-nowrap transition-all';
+      countBadge.className = 'shrink-0 whitespace-nowrap text-[11px] tabular-nums font-bold text-[#A8402F]';
+      msgEl.textContent = ngReasonLabel(text);
+      msgEl.className = 'text-[11px] text-[#A8402F] whitespace-nowrap transition-all';
       submitBtn.disabled = true;
-      submitBtn.className = 'w-full py-2.5 px-4 rounded-xl font-bold text-sm text-white bg-[#B8A499] cursor-not-allowed transition flex items-center justify-center space-x-1.5 shadow-xs';
+      submitBtn.className = DISABLED_SUBMIT_CLASS;
       return;
     }
 
     if (len === 15) {
-      countBadge.className = 'shrink-0 whitespace-nowrap text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 border border-rose-300 animate-pulse';
-      msgEl.textContent = '✨ 15文字ピッタリ！このまま投稿できます！';
-      msgEl.className = 'text-xs font-bold text-rose-600 whitespace-nowrap transition-all';
+      countBadge.className = 'shrink-0 whitespace-nowrap text-[11px] tabular-nums font-bold text-[#9E4B43]';
+      msgEl.textContent = '15文字になりました';
+      msgEl.className = 'text-[11px] font-bold text-[#9E4B43] whitespace-nowrap transition-all';
       submitBtn.disabled = false;
-      submitBtn.className = 'w-full py-2.5 px-4 rounded-xl font-bold text-sm text-white bg-gradient-to-r from-[#E26D6D] to-[#D65D5D] hover:opacity-95 active:scale-[0.99] shadow-lg shadow-rose-300/50 transition flex items-center justify-center space-x-1.5 cursor-pointer';
+      submitBtn.className = 'w-full py-3 px-4 rounded-lg font-bold text-sm text-white bg-[#B8544B] hover:bg-[#A64A42] transition flex items-center justify-center cursor-pointer';
     } else if (len > 15) {
       const over = len - 15;
-      countBadge.className = 'shrink-0 whitespace-nowrap text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-950 text-rose-200 border border-rose-700';
-      msgEl.textContent = `⚠️ ${over}文字オーバーです（15文字丁度に削ってね）`;
-      msgEl.className = 'text-[11px] font-bold text-rose-500 whitespace-nowrap transition-all';
+      countBadge.className = 'shrink-0 whitespace-nowrap text-[11px] tabular-nums font-bold text-[#A8402F]';
+      msgEl.textContent = `${over}文字オーバーです`;
+      msgEl.className = 'text-[11px] text-[#A8402F] whitespace-nowrap transition-all';
       submitBtn.disabled = true;
-      submitBtn.className = 'w-full py-2.5 px-4 rounded-xl font-bold text-sm text-white bg-[#B8A499] cursor-not-allowed transition flex items-center justify-center space-x-1.5 shadow-xs';
+      submitBtn.className = DISABLED_SUBMIT_CLASS;
     } else {
       const remain = 15 - len;
-      countBadge.className = 'shrink-0 whitespace-nowrap text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#FAF5F2] text-[#6E564B] border border-[#B8A499]';
-      msgEl.textContent = len === 0 ? 'ピッタリ15文字になると投稿できます' : `あと ${remain} 文字でピッタリです`;
-      msgEl.className = 'text-[11px] text-[#7C6656] whitespace-nowrap transition-all';
+      countBadge.className = 'shrink-0 whitespace-nowrap text-[11px] tabular-nums text-[#8A7A6E]';
+      msgEl.textContent = len === 0 ? 'ピッタリ15文字になると投稿できます' : `あと${remain}文字`;
+      msgEl.className = 'text-[11px] text-[#7A6B60] whitespace-nowrap transition-all';
       submitBtn.disabled = true;
-      submitBtn.className = 'w-full py-2.5 px-4 rounded-xl font-bold text-sm text-white bg-[#B8A499] cursor-not-allowed transition flex items-center justify-center space-x-1.5 shadow-xs';
+      submitBtn.className = DISABLED_SUBMIT_CLASS;
     }
   }
 
@@ -364,7 +376,7 @@
     renderPlans();
     updateRouletteCount();
 
-    alert('素敵なデートプランを投稿しました！💕');
+    alert('投稿しました');
 
     // iPhoneアプリのタブ表示では、投稿したプランをそのまま見られるよう「一覧」へ移る
     const tabsApi = window.Date15Tabs;
@@ -419,16 +431,15 @@
 
     const isVoted = state.votedIds.has(state.selectedPlan.id);
     if (heartEl) {
-      heartEl.textContent = isVoted ? '❤️' : '🤍';
-      heartEl.className = isVoted ? 'heart-bounce' : '';
+      heartEl.innerHTML = heartIcon(isVoted);
     }
     if (countEl) {
       countEl.textContent = state.selectedPlan.likes || 0;
     }
     if (isVoted) {
-      likeBtn.className = 'bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-600 font-bold py-2 px-3 rounded-xl text-xs flex items-center justify-center space-x-1 transition active:scale-95 shadow-xs whitespace-nowrap';
+      likeBtn.className = 'bg-[#FBF1EC] border border-[#D8B4A8] text-[#B8544B] font-bold py-2 px-3 rounded-lg text-xs flex items-center justify-center gap-1 transition whitespace-nowrap';
     } else {
-      likeBtn.className = 'bg-[#FAF5F2] hover:bg-[#EFE5DF] border border-[#B8A499] text-[#6E564B] font-bold py-2 px-3 rounded-xl text-xs flex items-center justify-center space-x-1 transition active:scale-95 whitespace-nowrap';
+      likeBtn.className = 'bg-transparent border border-[#D8C7BA] text-[#5F5047] font-bold py-2 px-3 rounded-lg text-xs flex items-center justify-center gap-1 transition whitespace-nowrap';
     }
   }
 
@@ -504,7 +515,7 @@
     const shareBtn = document.getElementById('btnShareRoulette');
     const likeBtn = document.getElementById('btnLikeRoulette');
 
-    resultEl.classList.add('slot-rolling', 'text-rose-500');
+    resultEl.classList.add('slot-rolling', 'text-[#8A7A6E]');
     spinBtn.disabled = true;
     if (authorEl) authorEl.classList.add('hidden');
     if (shareBtn) shareBtn.classList.add('hidden');
@@ -524,7 +535,7 @@
         const finalPlan = pool[Math.floor(Math.random() * pool.length)];
         state.selectedPlan = finalPlan;
 
-        resultEl.classList.remove('slot-rolling', 'text-rose-500');
+        resultEl.classList.remove('slot-rolling', 'text-[#8A7A6E]');
         resultEl.textContent = `「${finalPlan.text}」`;
         if (authorEl) {
           authorEl.textContent = `by ${finalPlan.author || '匿名希望'}`;
@@ -543,7 +554,7 @@
   function shareResultToX() {
     if (!state.selectedPlan) return;
     const authorText = ` (by ${state.selectedPlan.author || '匿名希望'})`;
-    const text = `今日のふたりのデートは【${state.selectedPlan.text}】${authorText}に決まりました！💖✨\n\nたった15文字で綴る、愛おしいデート。\n#理想のデート15文字 #デートプラン\n`;
+    const text = `今日のふたりのデートは【${state.selectedPlan.text}】${authorText}に決まりました。\n#理想のデート15文字 #デートプラン\n`;
     const url = window.location.href;
     const xUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`;
     window.open(xUrl, '_blank');
@@ -571,50 +582,47 @@
     }
 
     if (sorted.length === 0) {
-      container.innerHTML = '<div class="text-center py-6 text-sm text-[#7C6656]">まだ投稿がありません。最初の15文字を投稿してみよう！</div>';
+      container.innerHTML = '<div class="text-center py-6 text-sm text-[#7A6B60]">まだ投稿がありません。最初の15文字をどうぞ。</div>';
       return;
     }
 
     container.innerHTML = sorted.map((plan, index) => {
       const isVoted = state.votedIds.has(plan.id);
-      const isTop3 = state.currentSort === 'likes' && index < 3;
-      const rankBadge = isTop3 
-        ? `<span class="w-6 h-6 shrink-0 rounded-full flex items-center justify-center text-[11px] font-bold ${index === 0 ? 'bg-amber-400 text-amber-950' : index === 1 ? 'bg-slate-300 text-slate-800' : 'bg-amber-600 text-amber-50'}">${index + 1}</span>`
-        : `<span class="w-6 h-6 shrink-0 flex items-center justify-center text-[11px] text-[#7C6656] font-bold">${index + 1}</span>`;
+      const rankBadge = `<span class="w-4 shrink-0 self-start mt-[3px] text-right tabular-nums text-[10.5px] ${index < 3 ? 'text-[#6B5A4E] font-bold' : 'text-[#A99B92]'}">${index + 1}</span>`;
 
       return `
-        <div class="plan-card bg-[#FFFDFB] rounded-2xl px-4 py-3.5 border border-[#E6DAD0] shadow-[0_1px_2px_rgba(90,70,58,0.06)] flex items-center justify-between gap-3 hover:border-[#CDB9A9] transition">
-          <div class="flex items-center space-x-2 flex-1 min-w-0">
+        <div class="plan-card bg-[#FFFDFB] rounded-lg px-3 py-3 border border-[#E6DAD0] flex items-center justify-between gap-2 hover:border-[#CDB9A9] transition">
+          <div class="flex items-start space-x-2 flex-1 min-w-0">
             ${rankBadge}
             <div class="min-w-0 flex-1">
-              <div class="plan-text text-[15px] sm:text-base font-bold font-mincho text-[#2D231E] tracking-tight leading-relaxed">
+              <div class="plan-text text-[13.5px] sm:text-[14px] font-bold font-mincho text-[#2E2620] leading-[1.65]">
                 ${plan.text}
               </div>
-              <div class="text-[11px] text-[#6E564B] flex items-center space-x-1 mt-1 whitespace-nowrap">
+              <div class="text-[10.5px] text-[#8A7A6E] mt-1 whitespace-nowrap">
                 <span>by <span class="truncate">${plan.author || '匿名希望'}</span></span>
               </div>
             </div>
           </div>
 
-          <div class="shrink-0 flex items-center gap-1">
+          <div class="shrink-0 flex items-center gap-0.5">
             <!-- いいねボタン -->
             <button
               onclick="window.toggleLikeHandler(${plan.id})"
               aria-label="いいね"
-              class="flex items-center space-x-1 px-3 py-1.5 rounded-full border transition active:scale-95 text-xs font-bold ${
+              class="flex items-center gap-0.5 px-2 py-1.5 rounded-md border transition text-xs font-bold tabular-nums ${
                 isVoted
-                  ? 'bg-rose-50 border-rose-300 text-rose-600 shadow-xs'
-                  : 'bg-[#FAF5F2] border-[#E6DAD0] text-[#6E564B] hover:border-[#B8A499]'
+                  ? 'bg-[#FBF1EC] border-[#D8B4A8] text-[#B8544B]'
+                  : 'bg-transparent border-[#E6DAD0] text-[#7A6B60] hover:border-[#B8A499]'
               }"
             >
-              <span class="${isVoted ? 'heart-bounce' : ''}">${isVoted ? '❤️' : '🤍'}</span>
+              ${heartIcon(isVoted)}
               <span>${plan.likes}</span>
             </button>
             <!-- 通報（主張しすぎない小さなリンク。誤タップ防止でタップ領域は確保） -->
             <button
               onclick="window.reportPlanHandler(${plan.id})"
               aria-label="このプランを運営に通報する"
-              class="report-btn flex items-center justify-center w-9 h-9 rounded-full text-[10px] text-[#A99B92] hover:text-rose-600 hover:bg-rose-50 transition"
+              class="report-btn flex items-center justify-center w-8 h-8 rounded-md text-[10px] text-[#A99B92] hover:text-[#A8402F] hover:bg-[#F7EEE9] transition"
             >通報</button>
           </div>
         </div>
@@ -700,9 +708,9 @@
 
     function setActiveSort(btn, sortKey) {
       [sortLikes, sortNewest, sortRandom].forEach(b => {
-        b.className = 'min-h-[32px] py-1 rounded-lg text-[#6E564B] hover:text-[#2D231E] text-center whitespace-nowrap transition';
+        b.className = 'min-h-[32px] py-1 rounded text-[#7A6B60] hover:text-[#2E2620] text-center whitespace-nowrap transition';
       });
-      btn.className = 'min-h-[32px] py-1 rounded-lg font-bold bg-[#FFFDFB] text-[#2D231E] shadow-xs text-center whitespace-nowrap transition';
+      btn.className = 'min-h-[32px] py-1 rounded font-bold bg-[#FFFDFB] text-[#2E2620] text-center whitespace-nowrap transition';
       state.currentSort = sortKey;
       renderPlans();
     }

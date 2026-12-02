@@ -2,7 +2,7 @@
  * DATE-15 - Node tests
  * iPhoneアプリ（Capacitor ネイティブ）だけの3タブ表示と、起動時のルール説明:
  *   1) 判定は Capacitor.isNativePlatform()。Webブラウザでは何もしない（1ページ表示のまま）
- *   2) ネイティブでは <html data-date15-tabs="true"> が付き、最初は 🎲 ルーレットのタブ
+ *   2) ネイティブでは <html data-date15-tabs="true"> が付き、最初はルーレットのタブ
  *   3) タブを押すとそのセクションだけが表示され、スクロールは先頭に戻る
  *   4) ルール説明は初回起動だけ自動表示。閉じたら localStorage に既読を記憶する
  *   5) ヘッダーの「？」からはいつでも開ける（Web版では出さない）
@@ -112,11 +112,15 @@ test('ネイティブ: <html data-date15-tabs="true"> が付き、最初はル�
     assert.equal(tabButton(page, 'post').getAttribute('aria-selected'), 'false');
 });
 
-test('ネイティブ: タブバーは3つ（🎲 ルーレット／💌 投稿する／🏆 一覧）', () => {
+test('ネイティブ: タブバーは3つ（ルーレット／投稿する／一覧・アイコンはSVG）', () => {
     const page = createPage();
     const buttons = Array.from(page.document.querySelectorAll('[data-date15-tab]'));
     assert.deepEqual(buttons.map((b) => b.getAttribute('data-date15-tab')), ['roulette', 'post', 'list']);
-    assert.deepEqual(buttons.map((b) => b.textContent.replace(/\s+/g, '')), ['🎲ルーレット', '💌投稿する', '🏆一覧']);
+    assert.deepEqual(buttons.map((b) => b.textContent.replace(/\s+/g, '')), ['ルーレット', '投稿する', '一覧']);
+    buttons.forEach((b) => {
+        assert.ok(b.querySelector('.date15-tab-icon svg'), 'アイコンは絵文字ではなくモノクロの線画SVG');
+        assert.equal(b.querySelector('.date15-tab-icon').textContent.trim(), '', 'アイコン枠に文字（絵文字）は入れない');
+    });
 });
 
 test('ネイティブ: タブを押すとそのセクションだけ表示され、スクロールは先頭に戻る', () => {
